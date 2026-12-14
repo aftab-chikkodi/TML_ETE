@@ -446,16 +446,33 @@ def _render_live_operations(rt: HelpWordRuntime, devices: list, internet_online:
             if hasattr(st, "audio_input"):
                 browser_audio = st.audio_input(
                     "Tap Record, then allow microphone access",
+                    sample_rate=None,
+                    key="helpword_browser_audio",
+                    on_change="ignore",
                     disabled=not rt.predictor.loaded,
+                    help="Records at the browser's native rate; the host resamples to 16 kHz for analysis.",
                 )
                 if browser_audio is not None:
                     raw_bytes = browser_audio.getvalue()
-                    if st.button("Analyze Browser Recording", type="primary", use_container_width=True):
+                    if not raw_bytes:
+                        st.error(
+                            "The browser returned an empty recording. Please record again "
+                            "or upload a WAV file."
+                        )
+                    else:
+                        st.caption(
+                            f"Recording received ({len(raw_bytes):,} bytes). "
+                            "If its preview shows an error, try WAV upload below."
+                        )
+                    if raw_bytes and st.button(
+                        "Analyze Browser Recording",
+                        type="primary",
+                        use_container_width=True,
+                    ):
                         try:
                             results = rt.mobile.process_browser_recording(rt.pipeline, raw_bytes)
                             triggered = any(r.triggered for r in results)
                             st.success(f"Browser audio processed ({len(results)} window(s)). Triggered: {triggered}")
-                            st.rerun()
                         except Exception as exc:
                             st.error(f"Browser audio error: {exc}")
             else:

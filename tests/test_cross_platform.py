@@ -40,8 +40,8 @@ def test_core_services_devices_exports_and_matrix():
 
 
 def test_mobile_browser_audio_bytes_and_device_id_logging(tmp_path: Path):
-    # Create an in-memory 1.2s stereo 44.1 kHz WAV simulating browser mic recording
-    sr = 44100
+    # Create an in-memory 1.2s stereo WAV at a common native browser rate.
+    sr = 48000
     t = np.linspace(0, 1.2, int(sr * 1.2), endpoint=False, dtype=np.float32)
     stereo = np.stack([0.25 * np.sin(2 * np.pi * 440.0 * t)] * 2, axis=1)
     buf = io.BytesIO()
