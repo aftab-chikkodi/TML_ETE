@@ -221,8 +221,19 @@ def main() -> None:
                 except Exception as exc:
                     st.error(f"Start failed: {exc}")
 
+        model_metadata = load_json_if_exists(PATHS.model_metadata_path) or {}
+        experimental_model = model_metadata.get("model_stage") == "experimental_candidate"
         if not rt.predictor.loaded:
             st.warning("The AI model is not ready. Build it on the Data and Training page.")
+        elif experimental_model:
+            st.warning(
+                "Experimental model loaded for demonstration only. It can miss spoken "
+                "Bachao and is not a safety-grade emergency detector."
+            )
+            if telemetry.monitoring_active:
+                st.success("Listening is on. Stop it before changing microphones.")
+            else:
+                st.caption("Pick your mic, then press Start listening.")
         elif telemetry.monitoring_active:
             st.success("Listening is on. Stop it before changing microphones.")
         else:
@@ -240,11 +251,15 @@ def main() -> None:
         (device for device in microphones if device.index == selected_device_idx),
         None,
     )
+    model_metadata = load_json_if_exists(PATHS.model_metadata_path) or {}
+    model_status = "Not ready" if not rt.predictor.loaded else "Ready"
+    if rt.predictor.loaded and model_metadata.get("model_stage") == "experimental_candidate":
+        model_status = "Experimental (demo only)"
     status_cols = st.columns(3)
     status_values = (
         ("Selected microphone", selected_device.name if selected_device else "Not selected"),
         ("Listening", "On" if telemetry.monitoring_active else "Off"),
-        ("AI model", "Ready" if rt.predictor.loaded else "Not ready"),
+        ("AI model", model_status),
     )
     for col, (label, value) in zip(status_cols, status_values):
         with col:
@@ -353,9 +368,14 @@ def _render_live_operations(rt: HelpWordRuntime, devices: list, internet_online:
 
             k1, k2, k3 = st.columns(3)
             heard_name = {"BACHAAO": "Bachao", "BACKGROUND": "Normal", "NOISE": "Noise"}
+            bachao_score = t.probabilities.get("BACHAAO")
             for col, label, value in (
                 (k1, "Heard", heard_name.get(t.predicted_class, t.predicted_class.title())),
-                (k2, "Match", f"{t.confidence * 100:.1f}%"),
+                (
+                    k2,
+                    "Bachao score",
+                    f"{bachao_score * 100:.1f}%" if bachao_score is not None else "—",
+                ),
                 (k3, "Alert", eng_state.value.replace("_", " ").title()),
             ):
                 with col:
@@ -363,6 +383,11 @@ def _render_live_operations(rt: HelpWordRuntime, devices: list, internet_online:
                         st.caption(label)
                         st.write(value)
 
+            st.caption(
+                f"The alert needs a Bachao score of at least "
+                f"{rt.decision_engine.confidence_threshold:.0%}, sufficient separation "
+                f"from other classes, and {t.required_consecutive} consecutive windows."
+            )
             st.caption(
                 f"Check: **{t.decision_outcome.replace('_', ' ').title()}** | Confirmations: **{t.consecutive_hits}/{t.required_consecutive}** | "
                 f"Speed: **{t.latency_ms:.1f} ms**"
@@ -697,6 +722,100 @@ def _render_dataset_and_training(
         rc2.metric("Raw BACKGROUND Files", raw_counts["BACKGROUND"])
         rc3.metric("Raw NOISE Files", raw_counts["NOISE"])
 
+    model_metadata = load_json_if_exists(PATHS.model_metadata_path) or {}
+    source_archive = model_metadata.get("source_archive", {})
+    training_info = model_metadata.get("training_dataset_info", {})
+    archive_report = load_json_if_exists(PATHS.test_results_dir / "evaluation_report.json")
+    if source_archive:
+        split_counts = source_archive.get("archive_clips_by_split", {})
+        archive_total = sum(int(count) for count in split_counts.values())
+        training_windows = training_info.get("train_class_counts", {})
+        training_window_values = [
+            int(training_windows.get(class_name, 0))
+            for class_name in DATASET_CONFIG.class_names
+        ]
+        windows_per_class = (
+            f"{training_window_values[0]:,} each"
+            if training_window_values
+            and len(set(training_window_values)) == 1
+            and training_window_values[0] > 0
+            else "See breakdown"
+        )
+        model_status = (
+            "Experimental (active)"
+            if model_metadata.get("model_stage") == "experimental_candidate"
+            else "Active"
+        )
+        st.markdown("#### Expanded Training Set and Active Demo Model")
+        archive_cols = st.columns(4)
+        archive_cols[0].metric("Uploaded Archive Clips", archive_total)
+        archive_cols[1].metric(
+            "Archive Source Groups", source_archive.get("archive_source_groups", "—")
+        )
+        archive_cols[2].metric("Training Windows / Class", windows_per_class)
+        archive_cols[3].metric("Model Status", model_status)
+        st.caption(
+            "Uploaded archive split: "
+            f"{split_counts.get('train', 0)} train · "
+            f"{split_counts.get('validation', 0)} validation · "
+            f"{split_counts.get('test', 0)} test. Training used "
+            f"{training_info.get('source_recordings_per_class', {}).get('BACHAAO', 0)} "
+            "Bachao source recordings and generated "
+            f"{training_info.get('generated_augmentations_per_class', {}).get('BACHAAO', 0)} "
+            "label-preserving training variants. Augmented windows are not new speakers; "
+            "validation and test clips were not augmented."
+        )
+        training_sources = training_info.get("source_recordings_per_class", {})
+        generated_windows = training_info.get("generated_augmentations_per_class", {})
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "Class": class_name,
+                        "Source recordings": training_sources.get(class_name, 0),
+                        "Training windows": training_windows.get(class_name, 0),
+                        "Generated variants": generated_windows.get(class_name, 0),
+                    }
+                    for class_name in DATASET_CONFIG.class_names
+                ]
+            ),
+            use_container_width=True,
+            hide_index=True,
+        )
+        if archive_report:
+            class_report = archive_report.get("classification_report", {})
+            bachao_scores = class_report.get("BACHAAO", {})
+            bachao_recall = bachao_scores.get("recall")
+            bachao_support = int(bachao_scores.get("support", 0))
+            non_target_support = sum(
+                int(class_report.get(class_name, {}).get("support", 0))
+                for class_name in DATASET_CONFIG.class_names
+                if class_name != "BACHAAO"
+            )
+            noise_recall = class_report.get("NOISE", {}).get("recall")
+            accuracy = archive_report.get("accuracy")
+            target_analysis = archive_report.get("single_window_target_analysis", {})
+            missed = target_analysis.get("single_window_missed_detections")
+            false_activations = target_analysis.get("single_window_false_activations")
+            if all(
+                value is not None
+                for value in (
+                    accuracy,
+                    bachao_recall,
+                    noise_recall,
+                    missed,
+                    false_activations,
+                )
+            ):
+                st.warning(
+                    f"Experimental held-out results: accuracy {accuracy:.1%}, "
+                    f"Bachao recall {bachao_recall:.1%}, Noise recall {noise_recall:.1%}. "
+                    f"At the single-window threshold, {missed} of {bachao_support} Bachao clips "
+                    f"were missed and {false_activations} of {non_target_support} non-target clips "
+                    "activated. Continuous "
+                    "two-window microphone performance is not yet validated. Not for emergency reliance."
+                )
+
     st.markdown("#### Record Consenting 1-Second Sample")
     r1, r2, r3 = st.columns(3)
     with r1:
@@ -731,7 +850,11 @@ def _render_dataset_and_training(
             st.success(f"Validated {summary['total_valid_original_recordings']} recordings (zero leakage).")
             st.rerun()
     with a2:
-        if st.button("Train CNN Model", use_container_width=True):
+        if st.button(
+            "Retrain Original Dataset CNN",
+            use_container_width=True,
+            help="Uses the original validated split and replaces the active experimental demo model.",
+        ):
             try:
                 with st.spinner("Training HelpWord CNN..."):
                     res = train_model()
@@ -755,6 +878,17 @@ def _render_dataset_and_training(
                 st.success(f"INT8 exported ({tfl['int8_inspection']['size_kb']} KB).")
             except Exception as exc:
                 st.error(str(exc))
+
+    if st.button(
+        "Reload Active Model",
+        disabled=rt.pipeline.get_telemetry().monitoring_active,
+        help="Reload the Keras model from models/helpword_cnn.keras before microphone testing.",
+    ):
+        try:
+            rt.predictor.load()
+            st.success("Active model reloaded. You can now test it from Live.")
+        except Exception as exc:
+            st.error(f"Model reload failed: {exc}")
 
     val_summary = load_json_if_exists(PATHS.outputs_dir / "dataset_validation_summary.json")
     if val_summary:

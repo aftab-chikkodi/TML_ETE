@@ -58,13 +58,13 @@
     "tflm_compatible": true
   },
   "evaluation_comparison": {
-    "evaluated_samples": 33,
-    "keras_accuracy": 0.5152,
-    "tflite_float32_accuracy": 0.5152,
-    "tflite_int8_accuracy": 0.4848,
-    "int8_vs_keras_agreement": 0.9697,
-    "tflite_float32_mean_latency_ms": 0.213,
-    "tflite_int8_mean_latency_ms": 0.348
+    "evaluated_samples": 59,
+    "keras_accuracy": 0.7627,
+    "tflite_float32_accuracy": 0.7627,
+    "tflite_int8_accuracy": 0.7458,
+    "int8_vs_keras_agreement": 0.9831,
+    "tflite_float32_mean_latency_ms": 0.217,
+    "tflite_int8_mean_latency_ms": 0.464
   },
   "hardware_status_note": "Model conversion and INT8 quantization were executed on the development machine. On-device ESP32 execution requires flashing onto physical ESP32 hardware with an I2S/ADC microphone and verifying real-time MFCC feature extraction memory."
 }

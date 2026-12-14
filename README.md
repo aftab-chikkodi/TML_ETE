@@ -8,7 +8,7 @@
 
 HelpWord is an offline-first, privacy-preserving voice-triggered emergency detection and response prototype designed to recognize the spoken Hindi distress keyword **"Bachao"** (*"Save me / Help"*). Addressing situations where a distressed person cannot physically unlock a phone or access cellular networks, HelpWord captures 16 kHz mono microphone audio locally (only when explicitly enabled), extracts gain-invariant 40-coefficient MFCC spectral features (`40 × 101 × 1`), and classifies 1-second audio windows across three classes (`BACHAAO`, `BACKGROUND`, `NOISE`) using a lightweight 20,627-parameter Convolutional Neural Network. Raw classifications are gated by a deterministic multi-stage Temporal Decision Engine (RMS energy floor, confidence threshold, runner-up class margin, consecutive-window hit requirement, and cooldown lock) before activating an offline dual-tone local siren, persisting structured audit metadata in SQLite, updating a real-time Streamlit safety dashboard, and preparing quantized INT8 TensorFlow Lite artifacts for future ESP32 edge deployment.
 
-> **Current model limitation:** The evaluation report covers only 33 held-out clips and reports 51.5% accuracy. Recall is 33.3% for `BACHAAO` (1/3 clips) and 6.7% for `NOISE` (1/15 clips). These results are not sufficient for real-world emergency use. A separate experimental candidate was evaluated but not promoted. Audio recordings and downloaded datasets are kept local and excluded from Git because they may be private or separately licensed. No hardware deployment is claimed.
+> **Current model limitation:** The active local demo model is an experimental CNN trained on 3,000 training windows (1,000 per class) with train-only augmentation. Its held-out set contains 59 clips and yielded 76.3% accuracy; `BACHAAO` recall was 69.0% (20/29), `BACKGROUND` recall 73.3% (11/15), and `NOISE` recall 93.3% (14/15). At the single-window 0.75 threshold, it missed 9/29 Bachao clips and falsely activated on 2/30 non-target clips. The 1,000 windows per class are not 1,000 independent recordings: Bachao training used 15 source recordings, and the held-out Bachao clips cover only three source groups. Continuous-stream performance, including the two-window confirmation rule, has not been validated. This is not sufficient for real-world emergency use. Audio recordings and downloaded datasets are kept local and excluded from Git because they may be private or separately licensed. No physical ESP32 deployment is claimed.
 
 ---
 
@@ -112,6 +112,8 @@ HelpWord classifies 1-second audio windows into three categories (`220` verified
 - **`BACKGROUND` (`100` recordings):** `80` Hindi speech clips from Google FLEURS (`hi_in`, CC BY 4.0, verified free of emergency keywords) + `20` general English speech clips from Google Speech Commands (`mini_speech_commands`, CC BY 4.0).
 - **`NOISE` (`100` recordings):** Environmental sounds from `ESC-50` (CC BY-NC 3.0 / CC BY 3.0 for ESC-10) across `traffic/`, `household/`, `weather/`, `public_places/`, and `miscellaneous/`.
 
+The currently active local demo model was trained separately using the uploaded 200-clip Bachao archive plus existing background/noise sources. The archive contains 21 source groups and is split into 142 train, 29 validation, and 29 test clips. The training split was expanded to 1,000 windows per class using label-preserving augmentation **on training data only** (985 generated Bachao windows; 930 each for background and noise). Validation and test clips were left unchanged. These generated windows are correlated variants, not new independent speakers; the uploaded archive and generated WAVs are local-only and are not included in Git.
+
 `src/prepare_dataset.py` and `src/dataset_loader.py` enforce strict data hygiene:
 - Validates file integrity, non-silence RMS floor, and SHA-256 uniqueness without modifying raw files.
 - Performs **group-aware, speaker-independent splitting** across `train` (70%), `validation` (15%), and held-out `test` (15%), writing `dataset/splits/{train,validation,test}.csv` and `dataset/manifest.csv`.
@@ -172,7 +174,7 @@ All layers use standard TFLM-compatible primitives (`CONV_2D`, `MAX_POOL_2D`, `M
 - **Live:** What the app hears, the alert state, sound graph, phone recording, and saved sound test.
 - **History:** Saved alerts, sound checks, and message delivery records.
 - **Test Results:** Held-out accuracy, easy per-class results, false-activation check, and model graphs.
-- **Data and Training:** Add a sound sample, prepare the data, train, test, and export.
+- **Data and Training:** Add a sound sample, prepare the data, inspect the active model's expanded-set results, reload the active model before microphone testing, train, test, and export.
 - **Devices:** Laptop, phone browser, and ESP32 support and limits.
 - **Settings:** Alert timing, message settings, internet status, and privacy.
 
@@ -186,7 +188,7 @@ All layers use standard TFLM-compatible primitives (`CONV_2D`, `MAX_POOL_2D`, `M
 
 ## 13. Offline Operation
 
-Laptop audio acquisition, MFCC extraction, Keras/TFLite inference, decision logic, local siren playback, and SQLite logging do not require internet access. Remote notifications require network connectivity and configuration; local alarm execution is independent of notification delivery. This is a prototype with weak held-out model performance, not a reliable or certified safety detector.
+Laptop audio acquisition, MFCC extraction, Keras/TFLite inference, decision logic, local siren playback, and SQLite logging do not require internet access. Remote notifications require network connectivity and configuration; local alarm execution is independent of notification delivery. The active demo model is experimental, has missed held-out Bachao examples, and is not a reliable or certified safety detector.
 
 ## 14. ESP32 Deployment
 
@@ -242,5 +244,5 @@ python -m pytest -v tests/
 
 ## 17. Limitations & Future Improvements
 
-- **Measured checkpoint:** Held-out set contains 33 clips (3 `BACHAAO`, 15 `BACKGROUND`, 15 `NOISE`); reported accuracy is 51.5%, `BACHAAO` recall is 1/3, and `NOISE` recall is 1/15. Results and class support are too limited to claim reliable emergency detection.
+- **Measured active demo model:** Held-out set contains 59 clips (29 `BACHAAO`, 15 `BACKGROUND`, 15 `NOISE`); accuracy is 76.3%, `BACHAAO` recall is 20/29, and the single-window check produced 2 false activations on 30 non-target clips. Results are not a continuous-stream evaluation and are too limited to claim reliable emergency detection.
 - **Future Improvements:** Collect more consenting, speaker-diverse Bachao recordings; improve and reevaluate the model on a larger untouched holdout; calibrate scores; and only then implement and validate the on-device MFCC/inference path.

@@ -25,20 +25,47 @@
   "confidence_threshold": 0.75,
   "consecutive_windows_required": 2,
   "parameter_count": 20627,
+  "model_stage": "experimental_candidate",
+  "deployment_note": "Promoted for local demonstration after outperforming the previous model on a small held-out set. Not validated for real-world emergency use.",
+  "source_archive": {
+    "archive_clips_by_split": {
+      "train": 142,
+      "validation": 29,
+      "test": 29
+    },
+    "archive_source_groups": 21,
+    "archive_source_groups_by_split": {
+      "train": 15,
+      "validation": 3,
+      "test": 3
+    },
+    "augmentation_scope": "train split only; validation and test copied unchanged"
+  },
   "training_dataset_info": {
-    "train_samples": 364,
-    "validation_samples": 33,
+    "train_samples": 3000,
+    "validation_samples": 59,
     "train_class_counts": {
-      "BACHAAO": 84,
-      "BACKGROUND": 140,
-      "NOISE": 140
+      "BACHAAO": 1000,
+      "BACKGROUND": 1000,
+      "NOISE": 1000
     },
     "validation_class_counts": {
-      "BACHAAO": 3,
+      "BACHAAO": 29,
       "BACKGROUND": 15,
       "NOISE": 15
     },
-    "small_dataset_warning": false
+    "source_recordings_per_class": {
+      "BACHAAO": 15,
+      "BACKGROUND": 70,
+      "NOISE": 70
+    },
+    "generated_augmentations_per_class": {
+      "BACHAAO": 985,
+      "BACKGROUND": 930,
+      "NOISE": 930
+    },
+    "held_out_source_groups": 6,
+    "small_dataset_warning": true
   },
-  "calibration_note": "Softmax outputs are heuristic confidence scores, not calibrated probabilities."
+  "calibration_note": "Softmax outputs are heuristic confidence scores, not calibrated probabilities. Augmented windows are derived from a small number of source recordings, not independent voices."
 }
