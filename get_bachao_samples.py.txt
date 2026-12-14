@@ -1,0 +1,200 @@
+
+import csv
+import random
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+# Reproducible random selection
+random.seed(42)
+
+ROOT = Path(__file__).parent
+REPO = ROOT / "data_source" / "emospeech"
+OUTPUT = ROOT / "dataset" / "raw" / "bachao"
+
+REPO_URL = (
+    "https://github.com/"
+    "RakshakTeam/emospeech-dataset-v1.git"
+)
+
+# Download original dataset if not already present
+if not REPO.exists():
+    REPO.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        ["git", "clone", "--depth", "1", REPO_URL, str(REPO)],
+        check=True
+    )
+
+# Extract metadata from original filenames
+pattern = re.compile(
+    r"^bacho-(.+)-(calm|fearful|angry|happy|none)"
+    r"-(\d+)-([^-]+)\.wav$",
+    re.IGNORECASE
+)
+
+samples = []
+
+for path in REPO.rglob("*"):
+    if not path.is_file() or path.suffix.lower() != ".wav":
+        continue
+
+    match = pattern.match(path.name)
+
+    if not match:
+        continue
+
+    environment, emotion, timestamp, speaker = match.groups()
+
+    samples.append({
+        "path": path,
+        "environment": environment,
+        "emotion": emotion.lower(),
+        "speaker": speaker,
+        "filename": path.name
+    })
+
+print("Total matching Bachao recordings:", len(samples))
+
+if not samples:
+    raise RuntimeError(
+        "No matching audio files found. "
+        "Inspect the repository filenames."
+    )
+
+selected = []
+used_paths = set()
+
+
+def choose_samples(candidates, count, diversify_environment=False):
+    candidates = [
+        x for x in candidates
+        if x["path"] not in used_paths
+    ]
+
+    random.shuffle(candidates)
+
+    chosen = []
+    used_speakers = set()
+    used_environments = set()
+
+    # Prefer new speakers and, where requested, environments
+    for item in candidates:
+        if len(chosen) >= count:
+            break
+
+        if item["speaker"] in used_speakers:
+            continue
+
+        if diversify_environment:
+            if item["environment"] in used_environments:
+                continue
+
+        chosen.append(item)
+        used_speakers.add(item["speaker"])
+        used_environments.add(item["environment"])
+
+    # Fill remaining places if necessary
+    for item in candidates:
+        if len(chosen) >= count:
+            break
+
+        if item not in chosen:
+            chosen.append(item)
+
+    if len(chosen) < count:
+        raise RuntimeError(
+            f"Only {len(chosen)} suitable samples found; "
+            f"{count} required."
+        )
+
+    for item in chosen:
+        used_paths.add(item["path"])
+
+    return chosen
+
+
+# Five calm recordings
+selected += choose_samples(
+    [x for x in samples if x["emotion"] == "calm"],
+    5
+)
+
+# Five fearful recordings
+selected += choose_samples(
+    [x for x in samples if x["emotion"] == "fearful"],
+    5
+)
+
+# Five angry recordings
+selected += choose_samples(
+    [x for x in samples if x["emotion"] == "angry"],
+    5
+)
+
+# Five additional recordings from varied environments
+selected += choose_samples(
+    samples,
+    5,
+    diversify_environment=True
+)
+
+# Copy and generate manifest
+manifest = []
+
+for index, item in enumerate(selected, start=1):
+
+    if index <= 5:
+        group = "calm"
+    elif index <= 10:
+        group = "fearful"
+    elif index <= 15:
+        group = "angry"
+    else:
+        group = "different_backgrounds"
+
+    destination = OUTPUT / group
+    destination.mkdir(parents=True, exist_ok=True)
+
+    target = destination / f"bachao_{index:02d}.wav"
+    shutil.copy2(item["path"], target)
+
+    manifest.append({
+        "sample_id": f"HW_{index:02d}",
+        "group": group,
+        "emotion": item["emotion"],
+        "environment": item["environment"],
+        "speaker_id": item["speaker"],
+        "original_filename": item["filename"],
+        "copied_file": str(target.relative_to(ROOT))
+    })
+
+with open(OUTPUT / "manifest.csv", "w", newline="",
+          encoding="utf-8") as file:
+
+    writer = csv.DictWriter(
+        file,
+        fieldnames=manifest[0].keys()
+    )
+
+    writer.writeheader()
+    writer.writerows(manifest)
+
+# Preserve original dataset attribution and license
+for filename in ["README.md", "License.txt"]:
+    source = REPO / filename
+    if source.exists():
+        shutil.copy2(source, OUTPUT / filename)
+
+print("\n========== HELPWORD DATASET ==========")
+print("Total selected:", len(selected))
+
+for group in [
+    "calm", "fearful", "angry", "different_backgrounds"
+]:
+    print(group, ":", sum(x["group"] == group for x in manifest))
+
+print("\nSaved to:", OUTPUT)
+print("Manifest:", OUTPUT / "manifest.csv")
+print("======================================")
+

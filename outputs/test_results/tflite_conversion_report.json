@@ -1,0 +1,70 @@
+{
+  "keras_model_path": "models/helpword_cnn.keras",
+  "float32_tflite_path": "models/helpword_cnn_float32.tflite",
+  "int8_tflite_path": "models/helpword_cnn_int8.tflite",
+  "c_header_path": "hardware/esp32_inference/helpword_model_data.h",
+  "float32_inspection": {
+    "size_bytes": 85184,
+    "size_kb": 83.19,
+    "input_shape": [
+      1,
+      40,
+      101,
+      1
+    ],
+    "input_dtype": "<class 'numpy.float32'>",
+    "output_shape": [
+      1,
+      3
+    ],
+    "output_dtype": "<class 'numpy.float32'>",
+    "tensor_count": 27,
+    "conservative_total_tensor_kb": 1599.69,
+    "operators": [
+      "CONV_2D",
+      "FULLY_CONNECTED",
+      "MAX_POOL_2D",
+      "MEAN",
+      "SOFTMAX"
+    ],
+    "unsupported_tflm_ops": [],
+    "tflm_compatible": true
+  },
+  "int8_inspection": {
+    "size_bytes": 28240,
+    "size_kb": 27.58,
+    "input_shape": [
+      1,
+      40,
+      101,
+      1
+    ],
+    "input_dtype": "<class 'numpy.int8'>",
+    "output_shape": [
+      1,
+      3
+    ],
+    "output_dtype": "<class 'numpy.int8'>",
+    "tensor_count": 27,
+    "conservative_total_tensor_kb": 400.47,
+    "operators": [
+      "CONV_2D",
+      "FULLY_CONNECTED",
+      "MAX_POOL_2D",
+      "MEAN",
+      "SOFTMAX"
+    ],
+    "unsupported_tflm_ops": [],
+    "tflm_compatible": true
+  },
+  "evaluation_comparison": {
+    "evaluated_samples": 33,
+    "keras_accuracy": 0.5152,
+    "tflite_float32_accuracy": 0.5152,
+    "tflite_int8_accuracy": 0.4848,
+    "int8_vs_keras_agreement": 0.9697,
+    "tflite_float32_mean_latency_ms": 0.213,
+    "tflite_int8_mean_latency_ms": 0.348
+  },
+  "hardware_status_note": "Model conversion and INT8 quantization were executed on the development machine. On-device ESP32 execution requires flashing onto physical ESP32 hardware with an I2S/ADC microphone and verifying real-time MFCC feature extraction memory."
+}

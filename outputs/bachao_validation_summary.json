@@ -1,0 +1,56 @@
+{
+  "validation_passed": true,
+  "total_samples": 20,
+  "category_counts": {
+    "calm": 5,
+    "fearful": 5,
+    "angry": 5,
+    "different_backgrounds": 5
+  },
+  "emotion_counts": {
+    "calm": 9,
+    "fearful": 5,
+    "angry": 6
+  },
+  "background_environment_counts": {
+    "webservice (safe)": 15,
+    "Railway (safe)": 1,
+    "Near Lake (safe)": 1,
+    "Roads (safe)": 1,
+    "House (safe)": 1,
+    "Misc (safe)": 1
+  },
+  "unique_speaker_count": 16,
+  "speaker_identifiers": [
+    "016294ed23957d10d65f226e2534b9f4952eb31385c44951f826db6b",
+    "02dc401328f05cc34f5273dcfbcafa1e912583c6b18235a8c647195a",
+    "0e17afa39fc0ef15a869b11a01b94e3fd825f18532630f1a462fdf09",
+    "30cff6560071732c7abd2dca3d2cd2491e2497ca6bbf74d27f2b14fe",
+    "4b3d0bf69428957fbf0d8c785695ab7a6a5db3c4ddcd6b2f49e0a165",
+    "4e520c6f92b984e3149d923115b601a0ed201fa434f44a6ca70a22ad",
+    "5dcce36ff720bb54d97e04ec4f9c6a28f6d7d2bb394e32b12c379947",
+    "88db4709d85e85abac1fa54501b159093caec16d33f0cdf1ae4cbe6e",
+    "97ce11ca5bcd7ebe98ba559a04cbf6d585ea97d466eb74209d02ab98",
+    "aeb6442fca3fb15f599086a380bb203bf990526c4083ef4fa078a550",
+    "c7b431195e2871a0c0b0825234c1e22bbcde02163992fd45108a7974",
+    "d1294a562db083cb5021b75878b86da1b6b05ef28bfe218d691d095e",
+    "d6ef33412a1c19a2ec8eff1047bb06689dc92fa020c9b52a10ac6925",
+    "d897ac28460d00d4fc3305d7371186d4d618663bb389cb92f03226e1",
+    "eaae595306df50f2cd88f8aea32f1bcc58f08865c7d6dae910ac3781",
+    "unknown_user"
+  ],
+  "duration_stats_sec": {
+    "min": 3.0,
+    "max": 3.1573,
+    "mean": 3.1137
+  },
+  "sample_rates_hz": [
+    16000
+  ],
+  "channel_counts": [
+    1
+  ],
+  "missing_files": [],
+  "unreadable_files": [],
+  "duplicate_files": []
+}

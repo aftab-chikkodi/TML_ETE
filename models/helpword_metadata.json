@@ -1,0 +1,44 @@
+{
+  "model_name": "HelpWordCNN",
+  "input_shape": [
+    40,
+    101,
+    1
+  ],
+  "class_names": [
+    "BACHAAO",
+    "BACKGROUND",
+    "NOISE"
+  ],
+  "sample_rate": 16000,
+  "clip_duration_sec": 1.0,
+  "mfcc_config": {
+    "n_mfcc": 40,
+    "n_fft": 512,
+    "win_length": 400,
+    "hop_length": 160,
+    "fmin": 20.0,
+    "fmax": 7600.0,
+    "expected_num_frames": 101,
+    "normalization": "per_window_cmvn"
+  },
+  "confidence_threshold": 0.75,
+  "consecutive_windows_required": 2,
+  "parameter_count": 20627,
+  "training_dataset_info": {
+    "train_samples": 364,
+    "validation_samples": 33,
+    "train_class_counts": {
+      "BACHAAO": 84,
+      "BACKGROUND": 140,
+      "NOISE": 140
+    },
+    "validation_class_counts": {
+      "BACHAAO": 3,
+      "BACKGROUND": 15,
+      "NOISE": 15
+    },
+    "small_dataset_warning": false
+  },
+  "calibration_note": "Softmax outputs are heuristic confidence scores, not calibrated probabilities."
+}

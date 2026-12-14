@@ -1,0 +1,83 @@
+{
+  "test_samples": 33,
+  "accuracy": 0.5152,
+  "weighted_precision": 0.7654,
+  "weighted_recall": 0.5152,
+  "weighted_f1": 0.3987,
+  "macro_precision": 0.828,
+  "macro_recall": 0.4667,
+  "macro_f1": 0.4257,
+  "classification_report": {
+    "BACHAAO": {
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1-score": 0.5,
+      "support": 3.0
+    },
+    "BACKGROUND": {
+      "precision": 0.4838709677419355,
+      "recall": 1.0,
+      "f1-score": 0.6521739130434783,
+      "support": 15.0
+    },
+    "NOISE": {
+      "precision": 1.0,
+      "recall": 0.06666666666666667,
+      "f1-score": 0.125,
+      "support": 15.0
+    },
+    "accuracy": 0.5151515151515151,
+    "macro avg": {
+      "precision": 0.8279569892473119,
+      "recall": 0.4666666666666666,
+      "f1-score": 0.4257246376811594,
+      "support": 33.0
+    },
+    "weighted avg": {
+      "precision": 0.7653958944281525,
+      "recall": 0.5151515151515151,
+      "f1-score": 0.3987154150197628,
+      "support": 33.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      1,
+      2,
+      0
+    ],
+    [
+      0,
+      15,
+      0
+    ],
+    [
+      0,
+      14,
+      1
+    ]
+  ],
+  "confusion_matrix_plot": "outputs/plots/confusion_matrix.png",
+  "class_names": [
+    "BACHAAO",
+    "BACKGROUND",
+    "NOISE"
+  ],
+  "inference_latency_ms": {
+    "mean": 55.187,
+    "p95": 60.471,
+    "max": 67.545
+  },
+  "single_window_target_analysis": {
+    "target_class": "BACHAAO",
+    "confidence_threshold": 0.75,
+    "single_window_false_activations": 0,
+    "single_window_missed_detections": 3,
+    "false_positive_rate": 0.0,
+    "false_positives_by_true_class": {
+      "BACKGROUND": 0,
+      "NOISE": 0
+    }
+  },
+  "reliability_disclaimer": "Held-out clip classification accuracy measures fixed 1-second test clips only. Real-world emergency reliability depends additionally on continuous streaming alignment, background noise levels, speaker volume, temporal confirmation, and must never be treated as guaranteed detection."
+}

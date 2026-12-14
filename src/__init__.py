@@ -1,0 +1,1 @@
+"""HelpWord source package."""

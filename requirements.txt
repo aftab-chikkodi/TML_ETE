@@ -1,0 +1,16 @@
+# HelpWord Python Dependencies (Python 3.11+)
+numpy>=1.26.0,<2.1.0
+scipy>=1.11.0
+sounddevice>=0.4.6
+soundfile>=0.12.1
+librosa>=0.10.1
+tensorflow>=2.16.1,<2.19.0
+scikit-learn>=1.4.0
+pandas>=2.1.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+streamlit>=1.35.0
+pyserial>=3.5
+python-dotenv>=1.0.1
+requests>=2.31.0
+pytest>=8.0.0

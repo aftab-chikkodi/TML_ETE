@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/*.db
+dataset/external/
+*.zip
+data_source/
+dataset/raw/
+dataset/processed/
+
+# Keep recordings local: raw audio may be private or separately licensed.
+*.wav
+*.ogg
+*.mp3
+*.flac
+*.m4a
+*.opus
+
+# Exclude nested dataset repositories and unpromoted training candidates.
+**/.git/
+models/*candidate*
+outputs/whatsapp_candidate/
+outputs/candidate_training/
+outputs/plots/candidate_training/
+outputs/test_results/candidate_evaluation.json

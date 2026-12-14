@@ -1,0 +1,103 @@
+{
+  "validation_passed": true,
+  "total_valid_original_recordings": 220,
+  "total_excluded_files": 1,
+  "original_class_counts": {
+    "BACHAAO": 20,
+    "BACKGROUND": 100,
+    "NOISE": 100
+  },
+  "original_split_distribution": {
+    "train": {
+      "BACHAAO": 14,
+      "BACKGROUND": 70,
+      "NOISE": 70
+    },
+    "validation": {
+      "BACHAAO": 3,
+      "BACKGROUND": 15,
+      "NOISE": 15
+    },
+    "test": {
+      "BACHAAO": 3,
+      "BACKGROUND": 15,
+      "NOISE": 15
+    }
+  },
+  "processed_split_distribution": {
+    "train": {
+      "BACHAAO": 84,
+      "BACKGROUND": 140,
+      "NOISE": 140
+    },
+    "validation": {
+      "BACHAAO": 3,
+      "BACKGROUND": 15,
+      "NOISE": 15
+    },
+    "test": {
+      "BACHAAO": 3,
+      "BACKGROUND": 15,
+      "NOISE": 15
+    }
+  },
+  "speakers_per_split": {
+    "train": 24,
+    "validation": 6,
+    "test": 6
+  },
+  "groups_per_split": {
+    "train": 150,
+    "validation": 33,
+    "test": 33
+  },
+  "known_speaker_overlap_count": 0,
+  "group_overlap_count": 0,
+  "source_overlap_count": 0,
+  "zero_leakage_confirmed": true,
+  "source_distribution": {
+    "Indian EmoSpeech Command Dataset v0.1 (RakshakTeam)": 20,
+    "Google FLEURS (hi_in/dev)": 80,
+    "Google Speech Commands (mini_speech_commands)": 20,
+    "ESC-50 Environmental Sound Classification": 100
+  },
+  "original_sample_rate_distribution_hz": {
+    "16000": 120,
+    "44100": 100
+  },
+  "standardized_sample_rate_hz": 16000,
+  "duration_stats_sec": {
+    "min": 0.8534,
+    "max": 26.34,
+    "mean": 6.8233
+  },
+  "mfcc_expected_shape": "(40, 101, 1)",
+  "mfcc_shapes_verified": [
+    "(40, 101, 1)"
+  ],
+  "mfcc_failures": [],
+  "files_requiring_review_or_excluded": [
+    {
+      "filename": "bacho-safe-calm-20190710134652-d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f.wav",
+      "local_file_path": "dataset/raw/bachao/different_backgrounds/bacho-safe-calm-20190710134652-d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f.wav",
+      "class_label": "BACHAAO",
+      "review_status": "REVIEW_RECOMMENDED_LOW_CONTRAST",
+      "processing_status": "PROCESSED_TRAIN",
+      "rms_energy": 0.089501
+    },
+    {
+      "filename": "spk01_1797088472_001.wav",
+      "local_file_path": "dataset/raw/bachao/spk01_1797088472_001.wav",
+      "class_label": "BACHAAO",
+      "review_status": "REJECTED_MUTED_SILENCE (RMS below speech/audio floor)",
+      "processing_status": "EXCLUDED_SILENT",
+      "rms_energy": 1.5e-05
+    }
+  ],
+  "limitations": [
+    "Only 20 verified BACHAAO recordings are available (14 train, 3 validation, 3 test).",
+    "All 5 unknown_user EmoSpeech recordings are kept together in train to prevent unknown-speaker leakage.",
+    "Google FLEURS hi_in does not provide speaker IDs; splits are grouped by unique sentence/recording ID.",
+    "EmoSpeech (CC BY-NC-SA 4.0) and ESC-50 (CC BY-NC 3.0) prohibit unrestricted commercial use."
+  ]
+}
