@@ -134,7 +134,7 @@ class DecisionConfig:
         default_factory=lambda: _env_float("HELPWORD_CONFIDENCE_THRESHOLD", 0.75)
     )
     consecutive_windows_required: int = field(
-        default_factory=lambda: _env_int("HELPWORD_CONSECUTIVE_WINDOWS", 2)
+        default_factory=lambda: _env_int("HELPWORD_CONSECUTIVE_WINDOWS", 4)
     )
     history_window_size: int = 4
     min_positive_in_history: int = 2

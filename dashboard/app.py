@@ -143,6 +143,13 @@ def load_json_if_exists(path: Path) -> Optional[Dict[str, Any]]:
 
 def main() -> None:
     rt = get_runtime()
+    saved_consecutive_windows = int(
+        rt.db.get_config("consecutive_windows", DECISION_CONFIG.consecutive_windows_required)
+    )
+    if rt.decision_engine.consecutive_windows_required != saved_consecutive_windows:
+        rt.decision_engine.update_parameters(
+            consecutive_windows_required=saved_consecutive_windows
+        )
     telemetry = rt.pipeline.get_telemetry()
     devices = rt.laptop.available_microphones()
     microphones = rt.laptop.recommended_microphones()
@@ -830,7 +837,8 @@ def _render_dataset_and_training(
                     f"At the single-window threshold, {missed} of {bachao_support} Bachao clips "
                     f"were missed and {false_activations} of {non_target_support} non-target clips "
                     "activated. Continuous "
-                    "two-window microphone performance is not yet validated. Not for emergency reliance."
+                    "Four-window confirmation remains experimental and has not been validated "
+                    "for real-world microphone use. Not for emergency reliance."
                 )
 
     st.markdown("#### Record Consenting 1-Second Sample")
@@ -1012,6 +1020,10 @@ def _render_settings_and_privacy(rt: HelpWordRuntime, internet_online: bool) -> 
                 min_value=1,
                 max_value=6,
                 value=int(rt.decision_engine.consecutive_windows_required),
+                help=(
+                    "The default is 4 to reduce false alerts. Lowering this can make ordinary "
+                    "speech more likely to trigger an alert."
+                ),
             )
         with s3:
             cooldown_sec = st.number_input(

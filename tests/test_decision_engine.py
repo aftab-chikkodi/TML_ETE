@@ -37,6 +37,22 @@ def test_monitoring_disabled_suppresses_trigger():
     assert res.state == EmergencyState.IDLE
 
 
+def test_default_requires_four_consecutive_qualifying_windows():
+    eng = EmergencyDecisionEngine(cooldown_seconds=0.0)
+    eng.set_monitoring(True)
+    scores = {"BACHAAO": 0.90, "BACKGROUND": 0.06, "NOISE": 0.04}
+
+    for _ in range(3):
+        result = eng.evaluate(scores, rms_energy=0.05)
+        assert not result.triggered
+        assert result.outcome == DecisionOutcome.PENDING_CONFIRMATION
+
+    result = eng.evaluate(scores, rms_energy=0.05)
+    assert result.triggered
+    assert result.outcome == DecisionOutcome.EMERGENCY_TRIGGERED
+    assert result.required_consecutive == 4
+
+
 def test_silence_suppression():
     clock = FakeClock()
     eng = _make_engine(clock)

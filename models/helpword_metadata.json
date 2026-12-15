@@ -23,7 +23,7 @@
     "normalization": "per_window_cmvn"
   },
   "confidence_threshold": 0.75,
-  "consecutive_windows_required": 2,
+  "consecutive_windows_required": 4,
   "parameter_count": 20627,
   "model_stage": "experimental_candidate",
   "deployment_note": "Promoted for local demonstration after outperforming the previous model on a small held-out set. Not validated for real-world emergency use.",
